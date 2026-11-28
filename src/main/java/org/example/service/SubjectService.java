@@ -40,39 +40,49 @@ public class SubjectService {
         }
         SubjectEntity subjectEntity = subjectRequestConverter.toEntity(request);
         try {
+            if (subjectRepository.getAll().stream().anyMatch(subject -> subject.getName().equals(request.getName()))) {
+                throw new ServerException("Subject already created", ServerErrors.SUBJECT_NAME_IN_USED.getCode(), null);
+            }
             long id = subjectRepository.create(subjectEntity);
             return new IdResponse(id);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to add subject: DB error", ServerErrors.SUBJECT_ADD_ERROR.getCode(), null);
         }
     }
 
-    public Void editSubject(EditSubjectRequest request) throws ServerException {
+    public void editSubject(EditSubjectRequest request) throws ServerException {
         List<String> errors = editSubjectValidator.validate(request);
         if (!errors.isEmpty()) {
             throw new ServerException("Failed validation on editing subject", ServerErrors.SUBJECT_VALIDATION_ERROR.getCode(), errors);
         }
         try {
             SubjectEntity existingSubject = subjectRepository.getById(request.getId());
+            if (existingSubject == null) {
+                throw new ServerException("Subject not found", ServerErrors.SUBJECT_NOT_FOUND.getCode(), null);
+            }
+            if (subjectRepository.getAll().stream().anyMatch(subject -> subject.getId() != request.getId() && subject.getName().equals(request.getName()))) {
+                throw new ServerException("Subject already created", ServerErrors.SUBJECT_NAME_IN_USED.getCode(), null);
+            }
             SubjectEntity subjectEntity = subjectRequestConverter.toEntity(request, existingSubject.getCreatedAt());
             subjectRepository.update(subjectEntity);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to edit subject: DB error", ServerErrors.SUBJECT_EDIT_ERROR.getCode(), null);
         }
-        return null;
     }
 
-    public Void deleteSubject(IdRequest request) throws ServerException {
+    public void deleteSubject(IdRequest request) throws ServerException {
         List<String> errors = idRequestValidator.validate(request);
         if (!errors.isEmpty()) {
             throw new ServerException("Failed validation on deleting subject", ServerErrors.SUBJECT_VALIDATION_ERROR.getCode(), errors);
         }
         try {
+            if (subjectRepository.getById(request.getId()) == null) {
+                throw new ServerException("Subject not found", ServerErrors.SUBJECT_NOT_FOUND.getCode(), null);
+            }
             subjectRepository.deleteById(request.getId());
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to delete subject: DB error", ServerErrors.SUBJECT_DELETE_ERROR.getCode(), null);
         }
-        return null;
     }
 
     public List<SubjectResponse> getSubjects() throws ServerException {
@@ -80,7 +90,7 @@ public class SubjectService {
             return subjectRepository.getAll().stream()
                     .map(subjectEntityConverter::toResponse)
                     .toList();
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get subject: DB error", ServerErrors.SUBJECT_GET_ERROR.getCode(), null);
         }
     }
@@ -92,8 +102,11 @@ public class SubjectService {
         }
         try {
             SubjectEntity subjectEntity = subjectRepository.getById(request.getId());
+            if (subjectEntity == null) {
+                throw new ServerException("Subject not found", ServerErrors.SUBJECT_NOT_FOUND.getCode(), null);
+            }
             return subjectEntityConverter.toResponse(subjectEntity);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get subject: DB error", ServerErrors.SUBJECT_GET_ERROR.getCode(), null);
         }
     }

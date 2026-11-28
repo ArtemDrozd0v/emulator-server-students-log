@@ -66,39 +66,65 @@ public class LessonService {
         }
         LessonEntity lessonEntity = lessonRequestConverter.toEntity(request);
         try {
+            if (subjectRepository.getById(request.getSubjectId()) == null) {
+                throw new ServerException("Subject not found", ServerErrors.SUBJECT_NOT_FOUND.getCode(), null);
+            }
+            if (teacherRepository.getById(request.getTeacherId()) == null) {
+                throw new ServerException("Teacher not found", ServerErrors.TEACHER_NOT_FOUND.getCode(), null);
+            }
+            for (Long groupId : request.getGroupIds()) {
+                if (groupRepository.getById(groupId) == null) {
+                    throw new ServerException("Group not found", ServerErrors.GROUP_NOT_FOUND.getCode(), null);
+                }
+            }
             long id = lessonRepository.create(lessonEntity);
             return new IdResponse(id);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to add lesson: DB error", ServerErrors.LESSON_ADD_ERROR.getCode(), null);
         }
     }
 
-    public Void editLesson(EditLessonRequest request) throws ServerException {
+    public void editLesson(EditLessonRequest request) throws ServerException {
         List<String> errors = editLessonValidator.validate(request);
         if (!errors.isEmpty()) {
             throw new ServerException("Failed validation on editing lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
         }
         try {
             LessonEntity existingLesson = lessonRepository.getById(request.getId());
+            if (existingLesson == null) {
+                throw new ServerException("Lesson not found", ServerErrors.LESSON_NOT_FOUND.getCode(), null);
+            }
+            if (subjectRepository.getById(request.getSubjectId()) == null) {
+                throw new ServerException("Subject not found", ServerErrors.SUBJECT_NOT_FOUND.getCode(), null);
+            }
+            if (teacherRepository.getById(request.getTeacherId()) == null) {
+                throw new ServerException("Teacher not found", ServerErrors.TEACHER_NOT_FOUND.getCode(), null);
+            }
+            for (Long groupId : request.getGroupIds()) {
+                if (groupRepository.getById(groupId) == null) {
+                    throw new ServerException("Group not found", ServerErrors.GROUP_NOT_FOUND.getCode(), null);
+                }
+            }
             LessonEntity lessonEntity = lessonRequestConverter.toEntity(request, existingLesson.getCreatedAt());
             lessonRepository.update(lessonEntity);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to edit lesson: DB error", ServerErrors.LESSON_EDIT_ERROR.getCode(), null);
         }
-        return null;
     }
 
-    public Void deleteLesson(IdRequest request) throws ServerException {
+    public void deleteLesson(IdRequest request) throws ServerException {
         List<String> errors = idRequestValidator.validate(request);
         if (!errors.isEmpty()) {
             throw new ServerException("Failed validation on deleting lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
         }
         try {
+            if (lessonRepository.getById(request.getId()) == null) {
+                throw new ServerException("Lesson not found", ServerErrors.LESSON_NOT_FOUND.getCode(), null);
+            }
             lessonRepository.deleteById(request.getId());
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to delete lesson: DB error", ServerErrors.LESSON_DELETE_ERROR.getCode(), null);
         }
-        return null;
     }
 
     public List<LessonResponse> getLessonsByGroup(GetLessonsByGroupRequest request) throws ServerException {
@@ -107,10 +133,13 @@ public class LessonService {
             throw new ServerException("Failed validation on getting lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
         }
         try {
+            if (groupRepository.getById(request.getGroupId()) == null) {
+                throw new ServerException("Group not found", ServerErrors.GROUP_NOT_FOUND.getCode(), null);
+            }
             return lessonRepository.getLessonsByGroup(request.getStartDate(), request.getEndDate(), request.getGroupId()).stream()
                     .map(this::toResponse)
                     .toList();
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get lesson: DB error", ServerErrors.LESSON_GET_ERROR.getCode(), null);
         }
     }
@@ -121,10 +150,13 @@ public class LessonService {
             throw new ServerException("Failed validation on getting lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
         }
         try {
+            if (teacherRepository.getById(request.getTeacherId()) == null) {
+                throw new ServerException("Teacher not found", ServerErrors.TEACHER_NOT_FOUND.getCode(), null);
+            }
             return lessonRepository.getLessonsByTeacher(request.getStartDate(), request.getEndDate(), request.getTeacherId()).stream()
                     .map(this::toResponse)
                     .toList();
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get lesson: DB error", ServerErrors.LESSON_GET_ERROR.getCode(), null);
         }
     }
@@ -136,8 +168,17 @@ public class LessonService {
         }
         try {
             LessonEntity lesson = lessonRepository.getById(request.getId());
+            if (lesson == null) {
+                throw new ServerException("Lesson not found", ServerErrors.LESSON_NOT_FOUND.getCode(), null);
+            }
             SubjectEntity subject = subjectRepository.getById(lesson.getSubjectId());
+            if (subject == null) {
+                throw new ServerException("Subject not found", ServerErrors.SUBJECT_NOT_FOUND.getCode(), null);
+            }
             TeacherEntity teacher = teacherRepository.getById(lesson.getTeacherId());
+            if (teacher == null) {
+                throw new ServerException("Teacher not found", ServerErrors.TEACHER_NOT_FOUND.getCode(), null);
+            }
             List<GroupEntity> groups = lesson.getGroupsId().stream()
                     .map(groupRepository::getById)
                     .toList();
@@ -145,7 +186,7 @@ public class LessonService {
                     .map(this::toAttendanceResponse)
                     .toList();
             return lessonEntityConverter.toLessonWithAttendanceResponse(lesson, subject, teacher, groups, attendance);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get lesson: DB error", ServerErrors.LESSON_GET_ERROR.getCode(), null);
         }
     }

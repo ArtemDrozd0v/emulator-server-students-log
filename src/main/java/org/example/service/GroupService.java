@@ -11,7 +11,6 @@ import org.example.request.group_request.AddGroupRequest;
 import org.example.request.group_request.EditGroupRequest;
 import org.example.response.GroupResponse;
 import org.example.response.IdResponse;
-import org.example.validators.primitive.IdValidator;
 import org.example.validators.request.IdRequestValidator;
 import org.example.validators.request.group_validator.AddGroupValidator;
 import org.example.validators.request.group_validator.EditGroupValidator;
@@ -42,39 +41,49 @@ public class GroupService {
         }
         GroupEntity groupEntity = groupRequestConverter.toEntity(request);
         try {
+            if (groupRepository.findByName(request.getName())) {
+               throw new ServerException("Group already created", ServerErrors.GROUP_NAME_IN_USED.getCode(), errors);
+            }
             long id = groupRepository.create(groupEntity);
             return new IdResponse(id);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to add group" + request + ": DB error", ServerErrors.GROUP_ADD_ERROR.getCode(), null);
         }
     }
 
-    public Void editStudentGroup(EditGroupRequest request) throws ServerException {
+    public void editStudentGroup(EditGroupRequest request) throws ServerException {
         List<String> errors = editGroupValidator.validate(request);
         if (!errors.isEmpty()) {
             throw new ServerException("Failed validation on editing group", ServerErrors.GROUP_VALIDATION_ERROR.getCode(), errors);
         }
         try {
             GroupEntity existingGroup = groupRepository.getById(request.getId());
+            if (existingGroup == null) {
+                throw new ServerException("Group not found", ServerErrors.GROUP_NOT_FOUND.getCode(), null);
+            }
+            if (!existingGroup.getName().equals(request.getName()) && groupRepository.findByName(request.getName())) {
+                throw new ServerException("Group already created", ServerErrors.GROUP_NAME_IN_USED.getCode(), errors);
+            }
             GroupEntity groupEntity = groupRequestConverter.toEntity(request, existingGroup.getCreatedAt());
             groupRepository.update(groupEntity);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to edit group" + request + ": DB error", ServerErrors.GROUP_EDIT_ERROR.getCode(), null);
         }
-        return null;
     }
 
-    public Void deleteStudentGroup(IdRequest request) throws ServerException {
+    public void deleteStudentGroup(IdRequest request) throws ServerException {
         List<String> errors = idRequestValidator.validate(request);
         if (!errors.isEmpty()) {
             throw new ServerException("Failed validation on deleting group", ServerErrors.GROUP_VALIDATION_ERROR.getCode(), errors);
         }
         try {
+            if (groupRepository.getById(request.getId()) == null) {
+                throw new ServerException("Group not found", ServerErrors.GROUP_NOT_FOUND.getCode(), null);
+            }
             groupRepository.deleteById(request.getId());
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to delete group" + request + ": DB error", ServerErrors.GROUP_DELETE_ERROR.getCode(), null);
         }
-        return null;
     }
 
     public List<GroupResponse> getStudentGroups() throws ServerException {
@@ -82,7 +91,7 @@ public class GroupService {
             return groupRepository.getAll().stream()
                     .map(groupEntityConverter::toResponse)
                     .toList();
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get groups: DB error", ServerErrors.GROUP_GET_ERROR.getCode(), null);
         }
     }
@@ -94,8 +103,11 @@ public class GroupService {
         }
         try {
             GroupEntity groupEntity = groupRepository.getById(request.getId());
+            if (groupEntity == null) {
+                throw new ServerException("Group not found", ServerErrors.GROUP_NOT_FOUND.getCode(), null);
+            }
             return groupEntityConverter.toResponse(groupEntity);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get group" + request + ": DB error", ServerErrors.GROUP_GET_ERROR.getCode(), null);
         }
     }

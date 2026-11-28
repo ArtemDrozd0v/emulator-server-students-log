@@ -13,4 +13,6 @@ public interface IGroupRepository {
 
     void update(GroupEntity group);
     void deleteById(long id);
+
+    boolean findByName(String name);
 }

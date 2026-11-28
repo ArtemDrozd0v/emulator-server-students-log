@@ -3,6 +3,7 @@ package org.example.controller;
 import org.example.exception.ValidationsException;
 import org.example.service.SubjectService;
 import org.example.exception.ServerException;
+import org.example.exception.ServerErrors;
 import org.example.request.IdRequest;
 import org.example.request.subject_request.AddSubjectRequest;
 import org.example.request.subject_request.EditSubjectRequest;
@@ -23,7 +24,7 @@ public class SubjectController {
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -31,11 +32,12 @@ public class SubjectController {
 
     public ResponseEntity<CommonResponse<Void>> editSubject(EditSubjectRequest request) {
         try {
-            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(service.editSubject(request)));
+            service.editSubject(request);
+            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(null));
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -43,11 +45,12 @@ public class SubjectController {
 
     public ResponseEntity<CommonResponse<Void>> deleteSubject(IdRequest request) {
         try {
-            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(service.deleteSubject(request)));
+            service.deleteSubject(request);
+            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(null));
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -59,7 +62,7 @@ public class SubjectController {
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -71,7 +74,7 @@ public class SubjectController {
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }

@@ -3,6 +3,7 @@ package org.example.controller;
 import org.example.exception.ValidationsException;
 import org.example.service.LessonService;
 import org.example.exception.ServerException;
+import org.example.exception.ServerErrors;
 import org.example.request.IdRequest;
 import org.example.request.lesson_request.AddLessonRequest;
 import org.example.request.lesson_request.EditLessonRequest;
@@ -25,7 +26,7 @@ public class LessonController {
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -33,11 +34,12 @@ public class LessonController {
 
     public ResponseEntity<CommonResponse<Void>> editLesson(EditLessonRequest request) {
         try {
-            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(service.editLesson(request)));
+            service.editLesson(request);
+            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(null));
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -45,11 +47,12 @@ public class LessonController {
 
     public ResponseEntity<CommonResponse<Void>> deleteLesson(IdRequest request) {
         try {
-            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(service.deleteLesson(request)));
+            service.deleteLesson(request);
+            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(null));
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -61,7 +64,7 @@ public class LessonController {
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -73,7 +76,7 @@ public class LessonController {
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -85,7 +88,7 @@ public class LessonController {
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }

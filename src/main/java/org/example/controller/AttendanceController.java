@@ -3,6 +3,7 @@ package org.example.controller;
 import org.example.exception.ValidationsException;
 import org.example.service.AttendanceService;
 import org.example.exception.ServerException;
+import org.example.exception.ServerErrors;
 import org.example.request.IdRequest;
 import org.example.request.attendance_request.AddAttendanceRequest;
 import org.example.request.attendance_request.EditAttendanceRequest;
@@ -23,7 +24,7 @@ public class AttendanceController {
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -31,11 +32,12 @@ public class AttendanceController {
 
     public ResponseEntity<CommonResponse<Void>> editAttendance(EditAttendanceRequest request) {
         try {
-            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(service.editAttendance(request)));
+            service.editAttendance(request);
+            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(null));
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -43,11 +45,12 @@ public class AttendanceController {
 
     public ResponseEntity<CommonResponse<Void>> deleteAttendance(IdRequest request) {
         try {
-            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(service.deleteAttendance(request)));
+            service.deleteAttendance(request);
+            return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(null));
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -59,7 +62,7 @@ public class AttendanceController {
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -71,7 +74,7 @@ public class AttendanceController {
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }
@@ -83,7 +86,7 @@ public class AttendanceController {
         } catch (ValidationsException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
         }

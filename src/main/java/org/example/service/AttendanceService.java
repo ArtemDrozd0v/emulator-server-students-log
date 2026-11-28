@@ -55,39 +55,55 @@ public class AttendanceService {
         }
         AttendanceEntity attendanceEntity = attendanceRequestConverter.toEntity(request);
         try {
+            if (lessonRepository.getById(request.getLessonId()) == null) {
+                throw new ServerException("Lesson not found", ServerErrors.LESSON_NOT_FOUND.getCode(), null);
+            }
+            if (studentRepository.getById(request.getStudentId()) == null) {
+                throw new ServerException("Student not found", ServerErrors.STUDENT_NOT_FOUND.getCode(), null);
+            }
             long id = attendanceRepository.create(attendanceEntity);
             return new IdResponse(id);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to add attendance: DB error", ServerErrors.ATTENDANCE_ADD_ERROR.getCode(), null);
         }
     }
 
-    public Void editAttendance(EditAttendanceRequest request) throws ServerException {
+    public void editAttendance(EditAttendanceRequest request) throws ServerException {
         List<String> errors = editAttendanceValidator.validate(request);
         if (!errors.isEmpty()) {
             throw new ServerException("Failed validation on editing attendance", ServerErrors.ATTENDANCE_VALIDATION_ERROR.getCode(), errors);
         }
         try {
             AttendanceEntity existingAttendance = attendanceRepository.getById(request.getId());
+            if (existingAttendance == null) {
+                throw new ServerException("Attendance not found", ServerErrors.ATTENDANCE_NOT_FOUND.getCode(), null);
+            }
+            if (lessonRepository.getById(request.getLessonId()) == null) {
+                throw new ServerException("Lesson not found", ServerErrors.LESSON_NOT_FOUND.getCode(), null);
+            }
+            if (studentRepository.getById(request.getStudentId()) == null) {
+                throw new ServerException("Student not found", ServerErrors.STUDENT_NOT_FOUND.getCode(), null);
+            }
             AttendanceEntity attendanceEntity = attendanceRequestConverter.toEntity(request, existingAttendance.getCreatedAt());
             attendanceRepository.update(attendanceEntity);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to edit attendance: DB error", ServerErrors.ATTENDANCE_EDIT_ERROR.getCode(), null);
         }
-        return null;
     }
 
-    public Void deleteAttendance(IdRequest request) throws ServerException {
+    public void deleteAttendance(IdRequest request) throws ServerException {
         List<String> errors = idRequestValidator.validate(request);
         if (!errors.isEmpty()) {
             throw new ServerException("Failed validation on deleting attendance", ServerErrors.ATTENDANCE_VALIDATION_ERROR.getCode(), errors);
         }
         try {
+            if (attendanceRepository.getById(request.getId()) == null) {
+                throw new ServerException("Attendance not found", ServerErrors.ATTENDANCE_NOT_FOUND.getCode(), null);
+            }
             attendanceRepository.deleteById(request.getId());
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to delete attendance: DB error", ServerErrors.ATTENDANCE_DELETE_ERROR.getCode(), null);
         }
-        return null;
     }
 
     public AttendanceResponse getAttendanceById(IdRequest request) throws ServerException {
@@ -97,8 +113,11 @@ public class AttendanceService {
         }
         try {
             AttendanceEntity attendanceEntity = attendanceRepository.getById(request.getId());
+            if (attendanceEntity == null) {
+                throw new ServerException("Attendance not found", ServerErrors.ATTENDANCE_NOT_FOUND.getCode(), null);
+            }
             return toResponse(attendanceEntity);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get attendance: DB error", ServerErrors.ATTENDANCE_GET_ERROR.getCode(), null);
         }
     }
@@ -109,10 +128,13 @@ public class AttendanceService {
             throw new ServerException("Failed validation on getting attendance", ServerErrors.ATTENDANCE_VALIDATION_ERROR.getCode(), errors);
         }
         try {
+            if (lessonRepository.getById(request.getId()) == null) {
+                throw new ServerException("Lesson not found", ServerErrors.LESSON_NOT_FOUND.getCode(), null);
+            }
             return attendanceRepository.getByLessonId(request.getId()).stream()
                     .map(this::toResponse)
                     .toList();
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get attendance: DB error", ServerErrors.ATTENDANCE_GET_ERROR.getCode(), null);
         }
     }
@@ -123,10 +145,13 @@ public class AttendanceService {
             throw new ServerException("Failed validation on getting attendance", ServerErrors.ATTENDANCE_VALIDATION_ERROR.getCode(), errors);
         }
         try {
+            if (studentRepository.getById(request.getId()) == null) {
+                throw new ServerException("Student not found", ServerErrors.STUDENT_NOT_FOUND.getCode(), null);
+            }
             return attendanceRepository.getByStudentId(request.getId()).stream()
                     .map(this::toResponse)
                     .toList();
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get attendance: DB error", ServerErrors.ATTENDANCE_GET_ERROR.getCode(), null);
         }
     }

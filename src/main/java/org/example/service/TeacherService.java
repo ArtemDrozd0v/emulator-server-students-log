@@ -42,37 +42,41 @@ public class TeacherService {
         try {
             long id = teacherRepository.create(teacherEntity);
             return new IdResponse(id);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to add teacher: DB error", ServerErrors.TEACHER_ADD_ERROR.getCode(), null);
         }
     }
 
-    public Void editTeacher(EditTeacherRequest request) throws ServerException {
+    public void editTeacher(EditTeacherRequest request) throws ServerException {
         List<String> errors = editTeacherValidator.validate(request);
         if (!errors.isEmpty()) {
             throw new ServerException("Failed validation on editing teacher", ServerErrors.TEACHER_VALIDATION_ERROR.getCode(), errors);
         }
         try {
             TeacherEntity existingTeacher = teacherRepository.getById(request.getId());
+            if (existingTeacher == null) {
+                throw new ServerException("Teacher not found", ServerErrors.TEACHER_NOT_FOUND.getCode(), null);
+            }
             TeacherEntity teacherEntity = teacherRequestConverter.toEntity(request, existingTeacher.getCreatedAt());
             teacherRepository.update(teacherEntity);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to edit teacher: DB error", ServerErrors.TEACHER_EDIT_ERROR.getCode(), null);
         }
-        return null;
     }
 
-    public Void deleteTeacher(IdRequest request) throws ServerException {
+    public void deleteTeacher(IdRequest request) throws ServerException {
         List<String> errors = idRequestValidator.validate(request);
         if (!errors.isEmpty()) {
             throw new ServerException("Failed validation on deleting teacher", ServerErrors.TEACHER_VALIDATION_ERROR.getCode(), errors);
         }
         try {
+            if (teacherRepository.getById(request.getId()) == null) {
+                throw new ServerException("Teacher not found", ServerErrors.TEACHER_NOT_FOUND.getCode(), null);
+            }
             teacherRepository.deleteById(request.getId());
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to delete teacher: DB error", ServerErrors.TEACHER_DELETE_ERROR.getCode(), null);
         }
-        return null;
     }
 
     public List<TeacherResponse> getTeachers() throws ServerException {
@@ -80,7 +84,7 @@ public class TeacherService {
             return teacherRepository.getAll().stream()
                     .map(teacherEntityConverter::toResponse)
                     .toList();
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get teacher: DB error", ServerErrors.TEACHER_GET_ERROR.getCode(), null);
         }
     }
@@ -92,8 +96,11 @@ public class TeacherService {
         }
         try {
             TeacherEntity teacherEntity = teacherRepository.getById(request.getId());
+            if (teacherEntity == null) {
+                throw new ServerException("Teacher not found", ServerErrors.TEACHER_NOT_FOUND.getCode(), null);
+            }
             return teacherEntityConverter.toResponse(teacherEntity);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw new ServerException("Unable to get teacher: DB error", ServerErrors.TEACHER_GET_ERROR.getCode(), null);
         }
     }

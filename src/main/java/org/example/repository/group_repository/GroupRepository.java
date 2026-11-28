@@ -54,4 +54,9 @@ public class GroupRepository implements IGroupRepository {
     public void deleteById(long id) {
         dataBase.getGroups().remove(id);
     }
+
+    @Override
+    public boolean findByName(String name) {
+        return dataBase.getGroups().values().stream().anyMatch(group -> group.getName().equals(name));
+    }
 }
