@@ -12,6 +12,10 @@ public interface ILessonRepository {
     List<LessonEntity> getLessonsByGroup(String startDate, String endDate, long groupId);
     List<LessonEntity> getLessonsByTeacher(String startDate, String endDate, long teacherId);
 
+    boolean existsByGroupId(long groupId);
+    boolean existsByTeacherId(long teacherId);
+    boolean existsBySubjectId(long subjectId);
+
     void update(LessonEntity lesson);
     void deleteById(long id);
 }

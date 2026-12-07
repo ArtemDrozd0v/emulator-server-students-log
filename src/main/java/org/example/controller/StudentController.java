@@ -1,9 +1,8 @@
 package org.example.controller;
 
 import org.example.exception.ValidationsException;
-import org.example.service.StudentService;
+import org.example.service.IStudentService;
 import org.example.exception.ServerException;
-import org.example.exception.ServerErrors;
 import org.example.request.IdRequest;
 import org.example.request.student_request.AddStudentRequest;
 import org.example.request.student_request.EditStudentRequest;
@@ -12,9 +11,9 @@ import org.example.response.*;
 import java.util.List;
 
 public class StudentController {
-    private final StudentService service;
+    private final IStudentService service;
 
-    public StudentController(StudentService service) {
+    public StudentController(IStudentService service) {
         this.service = service;
     }
 
@@ -22,11 +21,11 @@ public class StudentController {
         try {
             return new ResponseEntity<>(HttpStatus.CREATED, new CommonResponse<>(service.addStudent(request)));
         } catch (ValidationsException e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(e.getHttpStatus(), new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
+            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, "Internal server error", null));
         }
     }
 
@@ -35,11 +34,11 @@ public class StudentController {
             service.editStudent(request);
             return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(null));
         } catch (ValidationsException e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(e.getHttpStatus(), new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
+            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, "Internal server error", null));
         }
     }
 
@@ -48,11 +47,11 @@ public class StudentController {
             service.deleteStudent(request);
             return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(null));
         } catch (ValidationsException e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(e.getHttpStatus(), new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
+            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, "Internal server error", null));
         }
     }
 
@@ -60,11 +59,11 @@ public class StudentController {
         try {
             return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(service.getStudents()));
         } catch (ValidationsException e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(e.getHttpStatus(), new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
+            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, "Internal server error", null));
         }
     }
 
@@ -72,11 +71,11 @@ public class StudentController {
         try {
             return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(service.getStudentById(request)));
         } catch (ValidationsException e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(e.getHttpStatus(), new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
+            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, "Internal server error", null));
         }
     }
 
@@ -84,11 +83,11 @@ public class StudentController {
         try {
             return new ResponseEntity<>(HttpStatus.OK, new CommonResponse<>(service.getStudentsByGroup(request)));
         } catch (ValidationsException e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST, new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (ServerException e) {
-            return new ResponseEntity<>(ServerErrors.getHttpStatus(e.getCode()), new CommonResponse<>(e.getCode(), e.getErrors()));
+            return new ResponseEntity<>(e.getHttpStatus(), new CommonResponse<>(e.getCode(), e.getMessage(), e.getDetails()));
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, null));
+            return new ResponseEntity<>(HttpStatus.SERVER_ERROR, new CommonResponse<>(500, "Internal server error", null));
         }
     }
 }

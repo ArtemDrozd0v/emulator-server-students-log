@@ -6,7 +6,8 @@ public class CommonResponse<T> {
     private boolean success;
     private T data;
     private Integer errorCode;
-    private List<String> errors;
+    private String errorMessage;
+    private List<String> details;
 
     public CommonResponse(T data) {
         success = true;
@@ -14,9 +15,22 @@ public class CommonResponse<T> {
     }
 
     public CommonResponse(Integer errorCode, List<String> errors) {
+        this(errorCode, null, errors);
+    }
+
+    public CommonResponse(Integer errorCode, String errorMessage, List<String> details) {
         success = false;
         this.errorCode = errorCode;
-        this.errors = errors;
+        this.errorMessage = errorMessage;
+        this.details = details;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
+
+    public List<String> getDetails() {
+        return details;
     }
 
     public boolean isSuccess() {
@@ -32,6 +46,6 @@ public class CommonResponse<T> {
     }
 
     public List<String> getErrors() {
-        return errors;
+        return details;
     }
 }

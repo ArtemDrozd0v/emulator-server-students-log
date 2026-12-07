@@ -21,6 +21,10 @@ public class EditSubjectValidator implements RequestValidator<EditSubjectRequest
     @Override
     public List<String> validate(EditSubjectRequest request) {
         List<String> errors = new ArrayList<>();
+        if (request == null) {
+            errors.add("request: should not be null");
+            return errors;
+        }
 
         nameValidator.isNotEmpty(request.getName(), errors, "name");
         nameValidator.isNotLong(request.getName(), errors, "name", maxLen);

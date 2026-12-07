@@ -12,4 +12,12 @@ public class DateValidator {
         }
         return errors;
     }
+    public List<String> isPeriod(String startDate, String endDate, List<String> errors) {
+        if (startDate != null && endDate != null
+                && DATE_PATTERN.matcher(startDate).matches() && DATE_PATTERN.matcher(endDate).matches()
+                && startDate.compareTo(endDate) > 0) {
+            errors.add("startDate: should not be after endDate");
+        }
+        return errors;
+    }
 }

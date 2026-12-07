@@ -21,6 +21,10 @@ public class EditGroupValidator implements RequestValidator<EditGroupRequest> {
     @Override
     public List<String> validate(EditGroupRequest request) {
         List<String> errors = new ArrayList<>();
+        if (request == null) {
+            errors.add("request: should not be null");
+            return errors;
+        }
 
         nameValidator.isNotEmpty(request.getName(), errors, "name");
         nameValidator.isNotLong(request.getName(), errors, "name", maxLen);

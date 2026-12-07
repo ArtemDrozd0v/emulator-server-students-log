@@ -1,6 +1,7 @@
 package org.example.repository.group_repository;
 
 import org.example.data_base.DataBase;
+import org.example.exception.RepositoryException;
 import org.example.entity.GroupEntity;
 
 import java.util.List;
@@ -14,49 +15,83 @@ public class GroupRepository implements IGroupRepository {
 
     @Override
     public long create(GroupEntity group) {
-        long id = dataBase.nextGroupId();
+        try {
+            long id = dataBase.nextGroupId();
 
-        GroupEntity savedGroup = new GroupEntity(
-                id,
-                group.getName(),
-                group.getCreatedAt(),
-                group.getUpdatedAt()
-        );
+            GroupEntity savedGroup = new GroupEntity(
+                    id,
+                    group.getName(),
+                    group.getCreatedAt(),
+                    group.getUpdatedAt()
+            );
 
-        dataBase.getGroups().put(id, savedGroup);
-        return id;
+            dataBase.getGroups().put(id, savedGroup);
+            return id;
+        } catch (RuntimeException e) {
+            throw new RepositoryException("Unable to execute create for group", e);
+        }
     }
 
     @Override
     public GroupEntity getById(long id) {
-        return dataBase.getGroups().get(id);
+        try {
+            return dataBase.getGroups().get(id);
+        } catch (RuntimeException e) {
+            throw new RepositoryException("Unable to execute getById for group", e);
+        }
     }
 
     @Override
     public GroupEntity getByName(String name) {
-        return dataBase.getGroups().values().stream()
-                .filter(group -> group.getName().equals(name))
-                .findFirst()
-                .orElse(null);
+        try {
+            return dataBase.getGroups().values().stream()
+                    .filter(group -> group.getName().equals(name))
+                    .findFirst()
+                    .orElse(null);
+        } catch (RuntimeException e) {
+            throw new RepositoryException("Unable to execute getByName for group", e);
+        }
     }
 
     @Override
     public List<GroupEntity> getAll() {
-        return dataBase.getGroups().values().stream().toList();
+        try {
+            return dataBase.getGroups().values().stream().toList();
+        } catch (RuntimeException e) {
+            throw new RepositoryException("Unable to execute getAll for group", e);
+        }
     }
 
     @Override
     public void update(GroupEntity group) {
-        dataBase.getGroups().put(group.getId(), group);
+        try {
+            if (!dataBase.getGroups().containsKey(group.getId())) {
+                throw new RepositoryException("Group not found");
+            }
+            dataBase.getGroups().put(group.getId(), group);
+        } catch (RuntimeException e) {
+            throw new RepositoryException("Unable to execute update for group", e);
+        }
     }
 
     @Override
     public void deleteById(long id) {
-        dataBase.getGroups().remove(id);
+        try {
+            if (!dataBase.getGroups().containsKey(id)) {
+                throw new RepositoryException("Group not found");
+            }
+            dataBase.getGroups().remove(id);
+        } catch (RuntimeException e) {
+            throw new RepositoryException("Unable to execute deleteById for group", e);
+        }
     }
 
     @Override
     public boolean findByName(String name) {
-        return dataBase.getGroups().values().stream().anyMatch(group -> group.getName().equals(name));
+        try {
+            return dataBase.getGroups().values().stream().anyMatch(group -> group.getName().equals(name));
+        } catch (RuntimeException e) {
+            throw new RepositoryException("Unable to execute findByName for group", e);
+        }
     }
 }

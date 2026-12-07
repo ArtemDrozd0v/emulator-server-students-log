@@ -21,6 +21,10 @@ public class EditTeacherValidator implements RequestValidator<EditTeacherRequest
     @Override
     public List<String> validate(EditTeacherRequest request) {
         List<String> errors = new ArrayList<>();
+        if (request == null) {
+            errors.add("request: should not be null");
+            return errors;
+        }
 
         nameValidator.isNotEmpty(request.getMiddleName(), errors, "middleName");
         nameValidator.isNotEmpty(request.getFirstName(), errors, "firstName");

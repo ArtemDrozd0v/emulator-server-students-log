@@ -20,11 +20,16 @@ public class GetLessonsByTeacherValidator implements RequestValidator<GetLessons
     @Override
     public List<String> validate(GetLessonsByTeacherRequest request) {
         List<String> errors = new ArrayList<>();
+        if (request == null) {
+            errors.add("request: should not be null");
+            return errors;
+        }
 
         dateValidator.isDate(request.getStartDate(), errors, "startDate");
         dateValidator.isDate(request.getEndDate(), errors, "endDate");
         idValidator.isId(request.getTeacherId(), errors, "teacherId");
 
+        dateValidator.isPeriod(request.getStartDate(), request.getEndDate(), errors);
         return errors;
     }
 }

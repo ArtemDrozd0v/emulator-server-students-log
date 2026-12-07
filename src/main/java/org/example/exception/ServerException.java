@@ -18,6 +18,14 @@ public class ServerException extends Exception {
         this.errors = errors;
     }
 
+    public org.example.response.HttpStatus getHttpStatus() {
+        return ServerErrors.getHttpStatus(code);
+    }
+
+    public List<String> getDetails() {
+        return errors;
+    }
+
     public int getCode() {
         return code;
     }

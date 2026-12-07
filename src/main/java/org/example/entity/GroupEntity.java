@@ -35,7 +35,7 @@ public class GroupEntity {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         GroupEntity that = (GroupEntity) o;
-        return id == that.id && createdAt == that.createdAt && updatedAt == that.updatedAt && Objects.equals(name, that.name);
+        return Objects.equals(id, that.id) && createdAt == that.createdAt && updatedAt == that.updatedAt && Objects.equals(name, that.name);
     }
 
     @Override

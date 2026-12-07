@@ -16,6 +16,10 @@ public class IdRequestValidator implements RequestValidator<IdRequest> {
     @Override
     public List<String> validate(IdRequest request) {
         List<String> errors = new ArrayList<>();
+        if (request == null) {
+            errors.add("request: should not be null");
+            return errors;
+        }
 
         idValidator.isId(request.getId(), errors, "id");
 

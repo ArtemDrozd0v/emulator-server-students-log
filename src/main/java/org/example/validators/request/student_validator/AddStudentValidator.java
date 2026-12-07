@@ -2,6 +2,8 @@ package org.example.validators.request.student_validator;
 
 import org.example.request.student_request.AddStudentRequest;
 import org.example.validators.primitive.NameValidator;
+import org.example.validators.primitive.IdValidator;
+import org.example.validators.primitive.StatusValidator;
 import org.example.validators.request.RequestValidator;
 
 import java.util.ArrayList;
@@ -10,14 +12,22 @@ import java.util.List;
 public class AddStudentValidator implements RequestValidator<AddStudentRequest> {
     private final int maxLen = 100;
     private final NameValidator nameValidator;
+    private final IdValidator idValidator;
+    private final StatusValidator statusValidator;
 
-    public AddStudentValidator(NameValidator nameValidator) {
+    public AddStudentValidator(NameValidator nameValidator, IdValidator idValidator, StatusValidator statusValidator) {
         this.nameValidator = nameValidator;
+        this.idValidator = idValidator;
+        this.statusValidator = statusValidator;
     }
 
     @Override
     public List<String> validate(AddStudentRequest request) {
         List<String> errors = new ArrayList<>();
+        if (request == null) {
+            errors.add("request: should not be null");
+            return errors;
+        }
 
         nameValidator.isNotEmpty(request.getMiddleName(), errors, "middleName");
         nameValidator.isNotEmpty(request.getFirstName(), errors, "firstName");
@@ -27,6 +37,8 @@ public class AddStudentValidator implements RequestValidator<AddStudentRequest> 
         nameValidator.isNotLong(request.getFirstName(), errors, "firstName", maxLen);
         nameValidator.isNotLong(request.getLastName(), errors, "lastName", maxLen);
 
+        idValidator.isId(request.getGroupId(), errors, "groupId");
+        statusValidator.isStatus(request.getStatus(), errors, "status");
         return errors;
     }
 }

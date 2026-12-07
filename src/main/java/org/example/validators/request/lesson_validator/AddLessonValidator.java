@@ -20,15 +20,23 @@ public class AddLessonValidator implements RequestValidator<AddLessonRequest> {
     @Override
     public List<String> validate(AddLessonRequest request) {
         List<String> errors = new ArrayList<>();
+        if (request == null) {
+            errors.add("request: should not be null");
+            return errors;
+        }
 
         idValidator.isId(request.getSubjectId(), errors, "subject id");
 
         idValidator.isId(request.getTeacherId(), errors, "teacher id");
 
-        idValidator.isId(request.getLessonNumber(), errors, "lesson number");
+        idValidator.isId((long) request.getLessonNumber(), errors, "lesson number");
 
-        for (Long groupId : request.getGroupIds()) {
-            idValidator.isId(groupId, errors, "group id");
+        if (request.getGroupIds() == null || request.getGroupIds().isEmpty()) {
+            errors.add("group ids: should not be empty");
+        } else {
+            for (Long groupId : request.getGroupIds()) {
+                idValidator.isId(groupId, errors, "group id");
+            }
         }
 
         dateValidator.isDate(request.getDate(), errors, "date");

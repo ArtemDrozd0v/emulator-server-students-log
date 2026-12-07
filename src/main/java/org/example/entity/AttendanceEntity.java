@@ -50,7 +50,7 @@ public class AttendanceEntity {
 
         if (o == null || getClass() != o.getClass()) return false;
         AttendanceEntity that = (AttendanceEntity) o;
-        return id == that.id && lessonId == that.lessonId && studentId == that.studentId && createdAt == that.createdAt && updatedAt == that.updatedAt && status == that.status;
+        return Objects.equals(id, that.id) && lessonId == that.lessonId && studentId == that.studentId && createdAt == that.createdAt && updatedAt == that.updatedAt && status == that.status;
     }
 
     @Override

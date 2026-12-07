@@ -20,6 +20,10 @@ public class EditLessonValidator implements RequestValidator<EditLessonRequest> 
     @Override
     public List<String> validate(EditLessonRequest request) {
         List<String> errors = new ArrayList<>();
+        if (request == null) {
+            errors.add("request: should not be null");
+            return errors;
+        }
 
         idValidator.isId(request.getId(), errors, "id");
 
@@ -27,10 +31,15 @@ public class EditLessonValidator implements RequestValidator<EditLessonRequest> 
 
         idValidator.isId(request.getTeacherId(), errors, "teacher id");
 
-        for (Long groupId : request.getGroupIds()) {
-            idValidator.isId(groupId, errors, "group id");
+        if (request.getGroupIds() == null || request.getGroupIds().isEmpty()) {
+            errors.add("group ids: should not be empty");
+        } else {
+            for (Long groupId : request.getGroupIds()) {
+                idValidator.isId(groupId, errors, "group id");
+            }
         }
 
+        idValidator.isId((long) request.getLessonNumber(), errors, "lesson number");
         dateValidator.isDate(request.getDate(), errors, "date");
 
         return errors;

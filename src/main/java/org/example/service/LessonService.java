@@ -6,6 +6,8 @@ import org.example.converter.lesson_converter.LessonRequestConverter;
 import org.example.entity.*;
 import org.example.exception.ServerErrors;
 import org.example.exception.ServerException;
+import org.example.exception.RepositoryException;
+import org.example.exception.ValidationsException;
 import org.example.repository.attendace_repository.IAttendanceRepository;
 import org.example.repository.group_repository.IGroupRepository;
 import org.example.repository.lesson_repository.ILessonRepository;
@@ -26,7 +28,7 @@ import org.example.validators.request.lesson_validator.GetLessonsByTeacherValida
 
 import java.util.List;
 
-public class LessonService {
+public class LessonService implements ILessonService {
     private final ILessonRepository lessonRepository;
     private final IGroupRepository groupRepository;
     private final ISubjectRepository subjectRepository;
@@ -59,10 +61,11 @@ public class LessonService {
         this.attendanceEntityConverter = attendanceEntityConverter;
     }
 
+    @Override
     public IdResponse addLesson(AddLessonRequest request) throws ServerException {
         List<String> errors = addLessonValidator.validate(request);
         if (!errors.isEmpty()) {
-            throw new ServerException("Failed validation on adding lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
+            throw new ValidationsException("Failed validation on adding lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
         }
         LessonEntity lessonEntity = lessonRequestConverter.toEntity(request);
         try {
@@ -79,15 +82,16 @@ public class LessonService {
             }
             long id = lessonRepository.create(lessonEntity);
             return new IdResponse(id);
-        } catch (RuntimeException e) {
-            throw new ServerException("Unable to add lesson: DB error", ServerErrors.LESSON_ADD_ERROR.getCode(), null);
+        } catch (RepositoryException e) {
+            throw new ServerException("Unable to add lesson: DB error", e, ServerErrors.LESSON_ADD_ERROR.getCode(), null);
         }
     }
 
+    @Override
     public void editLesson(EditLessonRequest request) throws ServerException {
         List<String> errors = editLessonValidator.validate(request);
         if (!errors.isEmpty()) {
-            throw new ServerException("Failed validation on editing lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
+            throw new ValidationsException("Failed validation on editing lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
         }
         try {
             LessonEntity existingLesson = lessonRepository.getById(request.getId());
@@ -107,30 +111,35 @@ public class LessonService {
             }
             LessonEntity lessonEntity = lessonRequestConverter.toEntity(request, existingLesson.getCreatedAt());
             lessonRepository.update(lessonEntity);
-        } catch (RuntimeException e) {
-            throw new ServerException("Unable to edit lesson: DB error", ServerErrors.LESSON_EDIT_ERROR.getCode(), null);
+        } catch (RepositoryException e) {
+            throw new ServerException("Unable to edit lesson: DB error", e, ServerErrors.LESSON_EDIT_ERROR.getCode(), null);
         }
     }
 
+    @Override
     public void deleteLesson(IdRequest request) throws ServerException {
         List<String> errors = idRequestValidator.validate(request);
         if (!errors.isEmpty()) {
-            throw new ServerException("Failed validation on deleting lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
+            throw new ValidationsException("Failed validation on deleting lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
         }
         try {
             if (lessonRepository.getById(request.getId()) == null) {
                 throw new ServerException("Lesson not found", ServerErrors.LESSON_NOT_FOUND.getCode(), null);
             }
+            if (!attendanceRepository.getByLessonId(request.getId()).isEmpty()) {
+                throw new ServerException("Lesson has dependent records", ServerErrors.LESSON_IN_USE.getCode(), null);
+            }
             lessonRepository.deleteById(request.getId());
-        } catch (RuntimeException e) {
-            throw new ServerException("Unable to delete lesson: DB error", ServerErrors.LESSON_DELETE_ERROR.getCode(), null);
+        } catch (RepositoryException e) {
+            throw new ServerException("Unable to delete lesson: DB error", e, ServerErrors.LESSON_DELETE_ERROR.getCode(), null);
         }
     }
 
+    @Override
     public List<LessonResponse> getLessonsByGroup(GetLessonsByGroupRequest request) throws ServerException {
         List<String> errors = getLessonsByGroupValidator.validate(request);
         if (!errors.isEmpty()) {
-            throw new ServerException("Failed validation on getting lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
+            throw new ValidationsException("Failed validation on getting lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
         }
         try {
             if (groupRepository.getById(request.getGroupId()) == null) {
@@ -139,15 +148,16 @@ public class LessonService {
             return lessonRepository.getLessonsByGroup(request.getStartDate(), request.getEndDate(), request.getGroupId()).stream()
                     .map(this::toResponse)
                     .toList();
-        } catch (RuntimeException e) {
-            throw new ServerException("Unable to get lesson: DB error", ServerErrors.LESSON_GET_ERROR.getCode(), null);
+        } catch (RepositoryException e) {
+            throw new ServerException("Unable to get lesson: DB error", e, ServerErrors.LESSON_GET_ERROR.getCode(), null);
         }
     }
 
+    @Override
     public List<LessonResponse> getLessonsByTeacher(GetLessonsByTeacherRequest request) throws ServerException {
         List<String> errors = getLessonsByTeacherValidator.validate(request);
         if (!errors.isEmpty()) {
-            throw new ServerException("Failed validation on getting lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
+            throw new ValidationsException("Failed validation on getting lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
         }
         try {
             if (teacherRepository.getById(request.getTeacherId()) == null) {
@@ -156,15 +166,16 @@ public class LessonService {
             return lessonRepository.getLessonsByTeacher(request.getStartDate(), request.getEndDate(), request.getTeacherId()).stream()
                     .map(this::toResponse)
                     .toList();
-        } catch (RuntimeException e) {
-            throw new ServerException("Unable to get lesson: DB error", ServerErrors.LESSON_GET_ERROR.getCode(), null);
+        } catch (RepositoryException e) {
+            throw new ServerException("Unable to get lesson: DB error", e, ServerErrors.LESSON_GET_ERROR.getCode(), null);
         }
     }
 
+    @Override
     public LessonWithAttendanceResponse getLessonById(IdRequest request) throws ServerException {
         List<String> errors = idRequestValidator.validate(request);
         if (!errors.isEmpty()) {
-            throw new ServerException("Failed validation on getting lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
+            throw new ValidationsException("Failed validation on getting lesson", ServerErrors.LESSON_VALIDATION_ERROR.getCode(), errors);
         }
         try {
             LessonEntity lesson = lessonRepository.getById(request.getId());
@@ -186,8 +197,8 @@ public class LessonService {
                     .map(this::toAttendanceResponse)
                     .toList();
             return lessonEntityConverter.toLessonWithAttendanceResponse(lesson, subject, teacher, groups, attendance);
-        } catch (RuntimeException e) {
-            throw new ServerException("Unable to get lesson: DB error", ServerErrors.LESSON_GET_ERROR.getCode(), null);
+        } catch (RepositoryException e) {
+            throw new ServerException("Unable to get lesson: DB error", e, ServerErrors.LESSON_GET_ERROR.getCode(), null);
         }
     }
 

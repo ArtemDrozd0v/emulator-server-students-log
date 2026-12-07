@@ -20,6 +20,10 @@ public class EditAttendanceValidator implements RequestValidator<EditAttendanceR
     @Override
     public List<String> validate(EditAttendanceRequest request) {
         List<String> errors = new ArrayList<>();
+        if (request == null) {
+            errors.add("request: should not be null");
+            return errors;
+        }
 
         idValidator.isId(request.getId(), errors, "id");
         idValidator.isId(request.getLessonId(), errors, "lesson id");

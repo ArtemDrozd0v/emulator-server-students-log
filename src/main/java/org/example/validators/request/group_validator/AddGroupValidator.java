@@ -18,6 +18,10 @@ public class AddGroupValidator implements RequestValidator<AddGroupRequest> {
     @Override
     public List<String> validate(AddGroupRequest request) {
         List<String> errors = new ArrayList<>();
+        if (request == null) {
+            errors.add("request: should not be null");
+            return errors;
+        }
 
         nameValidator.isNotEmpty(request.getName(), errors, "name");
         nameValidator.isNotLong(request.getName(), errors, "name", maxLen);
