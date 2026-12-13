@@ -1,5 +1,7 @@
 package org.example.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class ResponseEntity<T> {
     private HttpStatus status;
     private T body;
@@ -9,6 +11,7 @@ public class ResponseEntity<T> {
         this.body = body;
     }
 
+    @JsonProperty("httpStatusCode")
     public HttpStatus getStatus() {
         return status;
     }

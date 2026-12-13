@@ -1,6 +1,10 @@
 package org.example.response;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CommonResponse<T> {
     private boolean success;
@@ -23,6 +27,20 @@ public class CommonResponse<T> {
         this.errorCode = errorCode;
         this.errorMessage = errorMessage;
         this.details = details;
+    }
+
+    @JsonValue
+    public Map<String, Object> toMap() {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("success", success);
+        if (success) {
+            body.put("data", data);
+        } else {
+            body.put("errorCode", errorCode);
+            body.put("errorMessage", errorMessage);
+            body.put("details", details);
+        }
+        return body;
     }
 
     public String getErrorMessage() {

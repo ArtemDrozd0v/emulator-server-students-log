@@ -1,5 +1,7 @@
 package org.example.response;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+
 public enum HttpStatus {
     OK(200),
     CREATED(201),
@@ -14,6 +16,7 @@ public enum HttpStatus {
         this.code = code;
     }
 
+    @JsonValue
     public int getCode() {
         return code;
     }

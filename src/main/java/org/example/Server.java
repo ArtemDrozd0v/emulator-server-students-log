@@ -51,9 +51,34 @@ import org.example.controller.LessonController;
 import org.example.controller.StudentController;
 import org.example.controller.SubjectController;
 import org.example.controller.TeacherController;
+import org.example.request.IdRequest;
+import org.example.request.attendance_request.*;
+import org.example.request.group_request.*;
+import org.example.request.lesson_request.*;
+import org.example.request.student_request.*;
+import org.example.request.subject_request.*;
+import org.example.request.teacher_request.*;
+import org.example.response.CommonResponse;
+import org.example.response.HttpStatus;
+import org.example.response.ResponseEntity;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
 
 public class Server {
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final Map<String, Function<String, String>> routes = new HashMap<>();
+
     private DataBase dataBase;
     private AttendanceValidator attendanceValidator;
     private DateValidator dateValidator;
@@ -158,6 +183,100 @@ public class Server {
         studentController = new StudentController(studentService);
         subjectController = new SubjectController(subjectService);
         teacherController = new TeacherController(teacherService);
+        initRoutes();
+    }
+
+    private void initRoutes() {
+        register("/addStudentGroup", AddGroupRequest.class, groupController::addStudentGroup);
+        register("/editStudentGroup", EditGroupRequest.class, groupController::editStudentGroup);
+        register("/deleteStudentGroup", IdRequest.class, groupController::deleteStudentGroup);
+        register("/getStudentGroups", ObjectNode.class, body -> groupController.getStudentGroups());
+        register("/getStudentGroupById", IdRequest.class, groupController::getStudentGroupById);
+
+        register("/addStudent", AddStudentRequest.class, studentController::addStudent);
+        register("/editStudent", EditStudentRequest.class, studentController::editStudent);
+        register("/deleteStudent", IdRequest.class, studentController::deleteStudent);
+        register("/getStudents", ObjectNode.class, body -> studentController.getStudents());
+        register("/getStudentById", IdRequest.class, studentController::getStudentById);
+        register("/getStudentsByGroup", IdRequest.class, studentController::getStudentsByGroup);
+
+        register("/addTeacher", AddTeacherRequest.class, teacherController::addTeacher);
+        register("/editTeacher", EditTeacherRequest.class, teacherController::editTeacher);
+        register("/deleteTeacher", IdRequest.class, teacherController::deleteTeacher);
+        register("/getTeachers", ObjectNode.class, body -> teacherController.getTeachers());
+        register("/getTeacherById", IdRequest.class, teacherController::getTeacherById);
+
+        register("/addSubject", AddSubjectRequest.class, subjectController::addSubject);
+        register("/editSubject", EditSubjectRequest.class, subjectController::editSubject);
+        register("/deleteSubject", IdRequest.class, subjectController::deleteSubject);
+        register("/getSubjects", ObjectNode.class, body -> subjectController.getSubjects());
+        register("/getSubjectById", IdRequest.class, subjectController::getSubjectById);
+
+        register("/addLesson", AddLessonRequest.class, lessonController::addLesson);
+        register("/editLesson", EditLessonRequest.class, lessonController::editLesson);
+        register("/deleteLesson", IdRequest.class, lessonController::deleteLesson);
+        register("/getLessonsByGroup", GetLessonsByGroupRequest.class, lessonController::getLessonsByGroup);
+        register("/getLessonsByTeacher", GetLessonsByTeacherRequest.class, lessonController::getLessonsByTeacher);
+        register("/getLessonById", IdRequest.class, lessonController::getLessonById);
+
+        register("/addAttendance", AddAttendanceRequest.class, attendanceController::addAttendance);
+        register("/editAttendance", EditAttendanceRequest.class, attendanceController::editAttendance);
+        register("/deleteAttendance", IdRequest.class, attendanceController::deleteAttendance);
+        register("/getAttendanceById", IdRequest.class, attendanceController::getAttendanceById);
+        register("/getAttendanceByLesson", IdRequest.class, attendanceController::getAttendanceByLesson);
+        register("/getAttendanceByStudent", IdRequest.class, attendanceController::getAttendanceByStudent);
+    }
+
+    private <T> void register(String path, Class<T> type, Function<T, ResponseEntity<?>> action) {
+        var reader = mapper.readerFor(type).without(DeserializationFeature.ACCEPT_FLOAT_AS_INT);
+        routes.put(path, json -> {
+            T request = reader.readValue(json);
+            ResponseEntity<?> response = action.apply(request);
+            return mapper.writeValueAsString(response);
+        });
+    }
+
+    public String accept(String request) {
+        if (routes.isEmpty()) {
+            init();
+        }
+
+        String[] parts = (request == null ? "" : request.trim()).split("\\s+", 2);
+        if (parts.length != 2 || !parts[1].startsWith("{")) {
+            return error(HttpStatus.BAD_REQUEST, "Expected endpoint and JSON object");
+        }
+
+        var handler = routes.get(parts[0]);
+        if (handler == null) {
+            return error(HttpStatus.NOT_FOUND, "Unknown endpoint");
+        }
+
+        try {
+            return handler.apply(parts[1]);
+        } catch (JacksonException e) {
+            return error(HttpStatus.BAD_REQUEST, "Invalid JSON request");
+        } catch (RuntimeException e) {
+            return error(HttpStatus.SERVER_ERROR, "Internal server error");
+        }
+    }
+
+    private String error(HttpStatus status, String message) {
+        CommonResponse<Void> body = new CommonResponse<>(status.getCode(), message, null);
+        return mapper.writeValueAsString(new ResponseEntity<>(status, body));
+    }
+
+    public static void run() {
+        Server server = new Server();
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter writer = new PrintWriter(System.out, true);
+        try {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                writer.println(server.accept(line));
+            }
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+        }
     }
 
     public AttendanceController getAttendanceController() {
