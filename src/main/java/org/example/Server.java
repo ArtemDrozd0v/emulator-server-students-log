@@ -66,13 +66,9 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Scanner;
 import java.util.function.Function;
 
 public class Server {
@@ -183,10 +179,10 @@ public class Server {
         studentController = new StudentController(studentService);
         subjectController = new SubjectController(subjectService);
         teacherController = new TeacherController(teacherService);
-        initRoutes();
+        makeAPI();
     }
 
-    private void initRoutes() {
+    private void makeAPI() {
         register("/addStudentGroup", AddGroupRequest.class, groupController::addStudentGroup);
         register("/editStudentGroup", EditGroupRequest.class, groupController::editStudentGroup);
         register("/deleteStudentGroup", IdRequest.class, groupController::deleteStudentGroup);
@@ -229,8 +225,8 @@ public class Server {
 
     private <T> void register(String path, Class<T> type, Function<T, ResponseEntity<?>> action) {
         var reader = mapper.readerFor(type).without(DeserializationFeature.ACCEPT_FLOAT_AS_INT);
-        routes.put(path, json -> {
-            T request = reader.readValue(json);
+        routes.put(path, str -> {
+            T request = reader.readValue(str);
             ResponseEntity<?> response = action.apply(request);
             return mapper.writeValueAsString(response);
         });
@@ -267,39 +263,16 @@ public class Server {
 
     public static void run() {
         Server server = new Server();
-        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        PrintWriter writer = new PrintWriter(System.out, true);
-        try {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                writer.println(server.accept(line));
-            }
-        } catch (IOException e) {
-            System.err.println(e.getMessage());
+        Scanner scanner = new Scanner(System.in);
+
+        while (scanner.hasNextLine()) {
+            String command = scanner.nextLine();
+            System.out.println(server.accept(command));
+        }
+
+        if (scanner.ioException() != null) {
+            System.err.println(scanner.ioException().getMessage());
         }
     }
 
-    public AttendanceController getAttendanceController() {
-        return attendanceController;
-    }
-
-    public GroupController getGroupController() {
-        return groupController;
-    }
-
-    public LessonController getLessonController() {
-        return lessonController;
-    }
-
-    public StudentController getStudentController() {
-        return studentController;
-    }
-
-    public SubjectController getSubjectController() {
-        return subjectController;
-    }
-
-    public TeacherController getTeacherController() {
-        return teacherController;
-    }
 }
