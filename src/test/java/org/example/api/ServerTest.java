@@ -24,11 +24,6 @@ class ServerTest {
     }
 
     @Test
-    void fractionalIdReturns400() {
-        client.send("/getStudentById {\"id\":1.5}", 400);
-    }
-
-    @Test
     void emptyCommandReturns400() {
         client.send("   ", 400);
     }

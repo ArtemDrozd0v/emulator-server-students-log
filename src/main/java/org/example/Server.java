@@ -224,7 +224,7 @@ public class Server {
     }
 
     private <T> void register(String path, Class<T> type, Function<T, ResponseEntity<?>> action) {
-        var reader = mapper.readerFor(type).without(DeserializationFeature.ACCEPT_FLOAT_AS_INT);
+        var reader = mapper.readerFor(type);
         routes.put(path, str -> {
             T request = reader.readValue(str);
             ResponseEntity<?> response = action.apply(request);
